@@ -1,0 +1,447 @@
+/* =============================================================================
+   SUPPLY CHAIN OPTIMIZER - CUSTOM STYLES
+   ============================================================================= */
+
+:root {
+    --primary-color: #2c3e50;
+    --secondary-color: #3498db;
+    --success-color: #27ae60;
+    --warning-color: #f39c12;
+    --danger-color: #e74c3c;
+    --light-bg: #f8f9fa;
+    --border-radius: 10px;
+    --box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    --transition: all 0.3s ease;
+}
+
+/* General Styles */
+body {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.container-fluid {
+    padding: 20px;
+}
+
+/* Header Section */
+.header-section {
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: var(--border-radius);
+    box-shadow: var(--box-shadow);
+    margin-bottom: 2rem;
+}
+
+.header-section h1 {
+    color: var(--primary-color);
+    font-weight: 600;
+}
+
+.header-section .lead {
+    color: #6c757d;
+    margin-bottom: 0;
+}
+
+/* Card Enhancements */
+.card {
+    border: none;
+    border-radius: var(--border-radius);
+    transition: var(--transition);
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+}
+
+.card-header {
+    border-radius: var(--border-radius) var(--border-radius) 0 0 !important;
+    font-weight: 600;
+}
+
+/* File Upload Area */
+.file-upload-area {
+    border: 2px dashed #dee2e6;
+    border-radius: var(--border-radius);
+    padding: 2rem;
+    text-align: center;
+    cursor: pointer;
+    transition: var(--transition);
+    background: var(--light-bg);
+}
+
+.file-upload-area:hover {
+    border-color: var(--secondary-color);
+    background: rgba(52, 152, 219, 0.05);
+}
+
+.file-upload-area.dragover {
+    border-color: var(--success-color);
+    background: rgba(39, 174, 96, 0.1);
+}
+
+/* Button Group */
+.btn-group .btn-check:checked + .btn {
+    background-color: var(--secondary-color);
+    border-color: var(--secondary-color);
+    color: white;
+}
+
+/* Summary Cards */
+.summary-card {
+    background: white;
+    border-radius: var(--border-radius);
+    box-shadow: var(--box-shadow);
+    transition: var(--transition);
+    margin-bottom: 1rem;
+}
+
+.summary-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+}
+
+/* Plot Container */
+.plot-container {
+    background: white;
+    border-radius: var(--border-radius);
+    padding: 1rem;
+    box-shadow: var(--box-shadow);
+    margin-bottom: 2rem;
+    min-height: 650px;
+    position: relative;
+    z-index: 1;
+}
+
+/* Ensure proper spacing between plot and table */
+.plot-container + .row {
+    margin-top: 3rem !important;
+    clear: both;
+}
+
+/* Table section spacing */
+.table-responsive {
+    margin-top: 2rem;
+    position: relative;
+    z-index: 2;
+}
+
+/* Table Enhancements */
+.table-responsive {
+    border-radius: var(--border-radius);
+    overflow: hidden;
+    box-shadow: var(--box-shadow);
+    background: white;
+}
+
+.table {
+    margin-bottom: 0;
+}
+
+.table-hover tbody tr:hover {
+    background-color: rgba(52, 152, 219, 0.1);
+}
+
+/* Loading Animation */
+.spinner-border {
+    width: 3rem;
+    height: 3rem;
+}
+
+/* Loading State */
+#loadingState {
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: var(--border-radius);
+}
+
+/* Error State */
+.alert {
+    border-radius: var(--border-radius);
+    box-shadow: var(--box-shadow);
+}
+
+/* Modal Enhancements */
+.modal-content {
+    border-radius: var(--border-radius);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+
+.modal-header {
+    background: var(--primary-color);
+    color: white;
+    border-radius: var(--border-radius) var(--border-radius) 0 0;
+}
+
+.modal-header .btn-close {
+    filter: invert(1);
+}
+
+/* Facility Cards in Modal */
+.facility-card {
+    background: var(--light-bg);
+    border-radius: var(--border-radius);
+    padding: 1rem;
+    margin-bottom: 1rem;
+    border-left: 4px solid var(--secondary-color);
+}
+
+.facility-card h6 {
+    color: var(--primary-color);
+    margin-bottom: 0.5rem;
+}
+
+.facility-item {
+    padding: 0.5rem;
+    background: white;
+    border-radius: 5px;
+    margin-bottom: 0.5rem;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+/* Flow Table */
+.flow-table {
+    font-size: 0.9rem;
+}
+
+.flow-table th {
+    background: var(--primary-color);
+    color: white;
+    font-weight: 600;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .container-fluid {
+        padding: 10px;
+    }
+    
+    .header-section {
+        padding: 1.5rem 1rem;
+    }
+    
+    .header-section h1 {
+        font-size: 2rem;
+    }
+    
+    .card-body {
+        padding: 1rem;
+    }
+    
+    .file-upload-area {
+        padding: 1.5rem 1rem;
+    }
+    
+    .summary-card {
+        margin-bottom: 1rem;
+    }
+    
+    #paretoPlot {
+        height: 400px !important;
+    }
+}
+
+@media (max-width: 576px) {
+    .btn-group {
+        flex-direction: column;
+    }
+    
+    .btn-group .btn {
+        border-radius: 0.375rem !important;
+        margin-bottom: 0.25rem;
+    }
+    
+    .table-responsive {
+        font-size: 0.8rem;
+    }
+}
+
+/* Animation Classes */
+.fade-in {
+    animation: fadeIn 0.5s ease-in;
+}
+
+@keyframes fadeIn {
+    from { 
+        opacity: 0; 
+        transform: translateY(10px); 
+    }
+    to { 
+        opacity: 1; 
+        transform: translateY(0); 
+    }
+}
+
+.slide-up {
+    animation: slideUp 0.6s ease-out;
+}
+
+@keyframes slideUp {
+    from { 
+        opacity: 0; 
+        transform: translateY(30px); 
+    }
+    to { 
+        opacity: 1; 
+        transform: translateY(0); 
+    }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--secondary-color);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--primary-color);
+}
+
+/* Plotly Override */
+.js-plotly-plot .plotly .modebar {
+    right: 20px !important;
+}
+
+/* Success State */
+.success-state {
+    background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+    border-radius: var(--border-radius);
+    padding: 2rem;
+    text-align: center;
+}
+
+/* Progress Bar for Loading */
+.progress-custom {
+    height: 8px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.3);
+}
+
+.progress-custom .progress-bar {
+    border-radius: 10px;
+    transition: width 0.3s ease;
+}
+
+/* Map Legend Badges */
+.badge-manufacturer { 
+    background-color: #ff6b6b; 
+    color: white; 
+    padding: 4px 8px; 
+    border-radius: 12px; 
+    font-size: 14px;
+}
+.badge-warehouse { 
+    background-color: #4ecdc4; 
+    color: white; 
+    padding: 4px 8px; 
+    border-radius: 12px; 
+    font-size: 14px;
+}
+.badge-retailer { 
+    background-color: #45b7d1; 
+    color: white; 
+    padding: 4px 8px; 
+    border-radius: 12px; 
+    font-size: 14px;
+}
+.badge-customer { 
+    background-color: #96ceb4; 
+    color: white; 
+    padding: 4px 8px; 
+    border-radius: 12px; 
+    font-size: 14px;
+}
+.badge-collection { 
+    background-color: #feca57; 
+    color: white; 
+    padding: 4px 8px; 
+    border-radius: 12px; 
+    font-size: 14px;
+}
+.badge-repair { 
+    background-color: #ff9ff3; 
+    color: white; 
+    padding: 4px 8px; 
+    border-radius: 12px; 
+    font-size: 14px;
+}
+.badge-disposal { 
+    background-color: #54a0ff; 
+    color: white; 
+    padding: 4px 8px; 
+    border-radius: 12px; 
+    font-size: 14px;
+}
+
+/* Map container */
+#networkMap {
+    border-radius: 0;
+    border: none;
+}
+
+/* Map view buttons */
+.btn-map {
+    background-color: #17a2b8;
+    border-color: #17a2b8;
+    color: white;
+    font-size: 12px;
+    padding: 4px 8px;
+}
+
+.btn-map:hover {
+    background-color: #138496;
+    border-color: #117a8b;
+    color: white;
+}
+
+/* Sensitivity Analysis Styles */
+#sensitivityResults .card {
+    margin-bottom: 1.5rem;
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+}
+
+#sensitivityResults .card-body {
+    position: relative;
+    overflow: hidden;
+}
+
+/* Ensure charts don't overlap */
+div[id$="SensitivityChart"] {
+    position: relative;
+    z-index: 1;
+    clear: both;
+    display: block;
+    width: 100% !important;
+    height: 250px !important;
+}
+
+/* Fix Plotly.js container issues */
+.js-plotly-plot {
+    position: relative !important;
+    width: 100% !important;
+    height: 100% !important;
+}
+
+/* Summary cards styling */
+#sensitivitySummary .card {
+    transition: transform 0.2s;
+}
+
+#sensitivitySummary .card:hover {
+    transform: translateY(-2px);
+}
+
+#sensitivitySummary .badge {
+    font-size: 0.9rem;
+    padding: 0.5rem 0.75rem;
+}

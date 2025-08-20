@@ -1,0 +1,25 @@
+# =============================================================================
+# SUPPLY CHAIN OPTIMIZER - PYTHON DEPENDENCIES
+# =============================================================================
+
+# Web Framework
+Flask==2.3.3
+Werkzeug==2.3.7
+
+# Data Processing
+pandas==2.0.3
+numpy==1.24.3
+openpyxl==3.1.2
+
+# Optimization
+pulp==2.8.0
+
+# Geospatial Calculations
+haversine==2.8.0
+
+# Visualization
+plotly==5.15.0
+matplotlib==3.7.2
+
+# Math and Random
+scipy==1.11.1

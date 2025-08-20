@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Closed-loop Supply Chain Optimizer</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <!-- Leaflet JavaScript -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container-fluid">
+        <!-- Header -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="header-section text-center py-4">
+                    <h1 class="display-4 mb-2">
+                        <i class="fas fa-industry me-3"></i>
+                        Closed-loop Supply Chain Optimizer
+                    </h1>
+                    <p class="lead">Advanced optimization for sustainable supply chain management</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="row">
+            <!-- Input Section -->
+            <div class="col-lg-4">
+                <div class="card shadow-sm h-100">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="card-title mb-0">
+                            <i class="fas fa-upload me-2"></i>
+                            Step 1: Input Data
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-4">
+                            <label for="fileInput" class="form-label">Upload Excel File (.xlsx)</label>
+                            <div class="file-upload-area" id="fileUploadArea">
+                                <input type="file" class="form-control" id="fileInput" accept=".xlsx" style="display: none;">
+                                <div class="text-center py-4">
+                                    <i class="fas fa-cloud-upload-alt fa-3x text-muted mb-3"></i>
+                                    <p class="mb-0">Drop your CSV/Excel file here or click to browse</p>
+                                    <small class="text-muted">Required sheets: Locations, Demand, Capacity, etc.</small>
+                                </div>
+                            </div>
+                            <div id="fileInfo" class="mt-2" style="display: none;">
+                                <!-- File status will be dynamically populated by JavaScript -->
+                            </div>
+                        </div>
+
+                        <!-- Demand Mode Selection -->
+                        <div class="mb-4">
+                            <label class="form-label">Demand Processing Mode</label>
+                            <div class="btn-group w-100" role="group">
+                                <input type="radio" class="btn-check" name="demandMode" id="demandMin" value="min">
+                                <label class="btn btn-outline-secondary" for="demandMin">
+                                    <i class="fas fa-arrow-down me-1"></i>Min
+                                </label>
+                                
+                                <input type="radio" class="btn-check" name="demandMode" id="demandMean" value="mean" checked>
+                                <label class="btn btn-outline-secondary" for="demandMean">
+                                    <i class="fas fa-balance-scale me-1"></i>Mean
+                                </label>
+                                
+                                <input type="radio" class="btn-check" name="demandMode" id="demandMax" value="max">
+                                <label class="btn btn-outline-secondary" for="demandMax">
+                                    <i class="fas fa-arrow-up me-1"></i>Max
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Algorithm Selection -->
+                        <div class="mb-4">
+                            <label class="form-label">Optimization Method</label>
+                            <select class="form-select" id="algorithmSelect">
+                                <option value="1" selected>Genetic Algorithm (NSGA-II) - Fast</option>
+                                <option value="2">Hybrid GA + Simulated Annealing - Better Quality</option>
+                                <option value="3">e-Constraint Method - Exact (Slow)</option>
+                                <option value="4">Multi-Objective PSO (MOPSO) - Pareto front</option>
+                            </select>
+                        </div>
+
+                        <!-- Time Limit Selection -->
+                        <div class="mb-4" id="timeLimitSection">
+                            <label class="form-label">Time Limit for Heuristics</label>
+                            <div class="input-group">
+                                <select class="form-select" id="timeLimitSelect">
+                                    <option value="30">30 seconds</option>
+                                    <option value="60">1 minute</option>
+                                    <option value="120" selected>2 minutes</option>
+                                    <option value="180">3 minutes</option>
+                                    <option value="300">5 minutes</option>
+                                    <option value="600">10 minutes</option>
+                                </select>
+                                <span class="input-group-text">
+                                    <i class="fas fa-clock"></i>
+                                </span>
+                            </div>
+                            <div class="form-text">
+                                Algorithms will stop and return best results when time limit is reached
+                            </div>
+                        </div>
+
+                        <!-- Run Button -->
+                        <button class="btn btn-success w-100" id="runOptimization" disabled>
+                            <i class="fas fa-play me-2"></i>
+                            Run Optimization
+                        </button>
+
+                        <!-- Sensitivity Analysis Button -->
+                        <div class="mt-3">
+                            <button class="btn btn-outline-info w-100" id="sensitivityAnalysis" disabled>
+                                <i class="fas fa-chart-line me-2"></i>
+                                Sensitivity Analysis
+                            </button>
+                            <div class="form-text">
+                                Analyze how cost parameter changes affect objectives
+                            </div>
+                        </div>
+
+                        <!-- Timer Display (hidden initially) -->
+                        <div class="mt-3" id="timerDisplay" style="display: none;">
+                            <div class="alert alert-info text-center">
+                                <div class="d-flex align-items-center justify-content-center">
+                                    <div class="spinner-border spinner-border-sm me-3" role="status">
+                                        <span class="visually-hidden">Optimizing...</span>
+                                    </div>
+                                    <div>
+                                        <strong>Optimizing...</strong><br>
+                                        <span id="timerText">Time remaining: --:--</span>
+                                    </div>
+                                </div>
+                                <div class="progress mt-2" style="height: 8px;">
+                                    <div class="progress-bar progress-bar-striped progress-bar-animated" 
+                                         id="timerProgress" role="progressbar" style="width: 100%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results Section -->
+            <div class="col-lg-8">
+                <div class="card shadow-sm h-100">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="card-title mb-0">
+                            <i class="fas fa-chart-line me-2"></i>
+                            Results & Analysis
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <!-- Loading State -->
+                        <div id="loadingState" class="text-center py-5" style="display: none;">
+                            <div class="spinner-border text-primary mb-3" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                            <h5>Running Optimization...</h5>
+                            <p class="text-muted">This may take a few minutes depending on the method selected.</p>
+                        </div>
+
+                        <!-- Initial State -->
+                        <div id="initialState" class="text-center py-5">
+                            <i class="fas fa-chart-area fa-4x text-muted mb-3"></i>
+                            <h4 class="text-muted">Results will appear here</h4>
+                            <p class="text-muted">Upload a data file and run optimization to see the 3D Pareto front and detailed results.</p>
+                        </div>
+
+                        <!-- Results Content -->
+                        <div id="resultsContent" style="display: none;">
+                            <!-- Summary Cards -->
+                            <div class="row mb-4">
+                                <div class="col-md-4">
+                                    <div class="summary-card">
+                                        <div class="card-body text-center">
+                                            <i class="fas fa-dollar-sign fa-2x text-primary mb-2"></i>
+                                            <h6>Best Cost</h6>
+                                            <h4 id="bestCost" class="text-primary">-</h4>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="summary-card">
+                                        <div class="card-body text-center">
+                                            <i class="fas fa-leaf fa-2x text-success mb-2"></i>
+                                            <h6>Best Emissions</h6>
+                                            <h4 id="bestEmissions" class="text-success">-</h4>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="summary-card">
+                                        <div class="card-body text-center">
+                                            <i class="fas fa-smile fa-2x text-warning mb-2"></i>
+                                            <h6>Best Satisfaction</h6>
+                                            <h4 id="bestSatisfaction" class="text-warning">-</h4>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 3D Plot -->
+                            <div class="row mb-5">
+                                <div class="col-12">
+                                    <div class="plot-container mb-4">
+                                        <div id="paretoPlot" style="height: 600px; margin-bottom: 30px;"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Network Map -->
+                            <div class="row mb-5" id="networkMapSection" style="display: none;">
+                                <div class="col-12">
+                                    <h5 class="mb-3">
+                                        <i class="fas fa-map-marked-alt me-2"></i>
+                                        Supply Chain Network Map
+                                    </h5>
+                                    <div class="card">
+                                        <div class="card-body p-0">
+                                            <div id="networkMap" style="height: 500px; width: 100%;"></div>
+                                        </div>
+                                        <div class="card-footer bg-light">
+                                            <div class="row text-center">
+                                                <div class="col-md-2">
+                                                    <span class="badge badge-manufacturer me-1">🏭</span>
+                                                    <small>Manufacturers</small>
+                                                </div>
+                                                <div class="col-md-2">
+                                                    <span class="badge badge-warehouse me-1">🏪</span>
+                                                    <small>Warehouses</small>
+                                                </div>
+                                                <div class="col-md-2">
+                                                    <span class="badge badge-retailer me-1">🏬</span>
+                                                    <small>Retailers</small>
+                                                </div>
+                                                <div class="col-md-2">
+                                                    <span class="badge badge-customer me-1">👥</span>
+                                                    <small>Customers</small>
+                                                </div>
+                                                <div class="col-md-2">
+                                                    <span class="badge badge-collection me-1">♻️</span>
+                                                    <small>Collection</small>
+                                                </div>
+                                                <div class="col-md-2">
+                                                    <span class="badge badge-repair me-1">🔧</span>
+                                                    <small>Repair</small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Solutions Table -->
+                            <div class="row" style="margin-top: 40px;">
+                                <div class="col-12">
+                                    <h5 class="mb-3">
+                                        <i class="fas fa-table me-2"></i>
+                                        Pareto-Optimal Solutions (Showing unique solutions only)
+                                    </h5>
+                                    <div class="table-responsive">
+                                        <table class="table table-hover" id="solutionsTable">
+                                            <thead class="table-dark">
+                                                <tr>
+                                                    <th>Solution #</th>
+                                                    <th>Total Cost</th>
+                                                    <th>Emissions</th>
+                                                    <th>Satisfaction</th>
+                                                    <th>Facilities</th>
+                                                    <th>Actions</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Sensitivity Analysis Content -->
+                        <div id="sensitivityContent" style="display: none;">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-chart-line me-2"></i>
+                                    Sensitivity Analysis
+                                </h5>
+                                <button class="btn btn-outline-secondary btn-sm" id="exitSensitivityAnalysis">
+                                    <i class="fas fa-arrow-left me-2"></i>
+                                    Back to Optimization
+                                </button>
+                            </div>
+                            
+                            <!-- Parameter Selection -->
+                            <div class="card mb-4">
+                                <div class="card-header">
+                                    <h6 class="mb-0">Parameter Selection</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="mb-3">
+                                        <label class="form-label">Select Parameter to Analyze:</label>
+                                        <select class="form-select" id="sensitivityParameter">
+                                            <option value="">Choose a parameter...</option>
+                                            <optgroup label="Fixed Costs">
+                                                <option value="F_w">Warehouse Setup Costs (F_w)</option>
+                                                <option value="F_c">Collection Center Setup Costs (F_c)</option>
+                                                <option value="F_p">Repair Center Setup Costs (F_p)</option>
+                                            </optgroup>
+                                            <optgroup label="Unit Costs">
+                                                <option value="C_ship_k">Shipping Costs (C_ship_k)</option>
+                                                <option value="C_rt_k">Return Handling Costs (C_rt_k)</option>
+                                                <option value="C_rc_k">Recycling Costs (C_rc_k)</option>
+                                                <option value="C_dis_k">Disposal Costs (C_dis_k)</option>
+                                                <option value="C_rp_k">Repair Costs (C_rp_k)</option>
+                                                <option value="C_de_k">Decomposition Costs (C_de_k)</option>
+                                            </optgroup>
+                                            <optgroup label="Pricing Strategy">
+                                                <option value="P_h">Buyback Prices (P_h)</option>
+                                            </optgroup>
+                                            <optgroup label="Advanced Parameters">
+                                                <option value="gamma1">Recycling Savings (gamma1)</option>
+                                                <option value="gamma2">Reuse Savings (gamma2)</option>
+                                                <option value="lambda3">Recycling Satisfaction (lambda3)</option>
+                                                <option value="lambda4">Reuse Satisfaction (lambda4)</option>
+                                                <option value="lambda0">Base Satisfaction (lambda0)</option>
+                                                <option value="return_rate_multiplier">Return Rate Multiplier</option>
+                                            </optgroup>
+                                        </select>
+                                    </div>
+                                    
+                                    <div class="mb-3" id="sensitivitySliderContainer" style="display: none;">
+                                        <label class="form-label">Percentage Change: <span id="sensitivityValue">0%</span></label>
+                                        <input type="range" class="form-range" id="sensitivitySlider" 
+                                               min="-100" max="100" value="0" step="10">
+                                        <div class="d-flex justify-content-between text-muted small">
+                                            <span>-100%</span>
+                                            <span>0%</span>
+                                            <span>+100%</span>
+                                        </div>
+                                    </div>
+                                    
+                                    <div id="parameterValues" style="display: none;">
+                                        <h6>Parameter Preview:</h6>
+                                        <div class="row">
+                                            <div class="col-6">
+                                                <small class="text-muted">Original Values:</small>
+                                                <div id="originalValues"></div>
+                                            </div>
+                                            <div class="col-6">
+                                                <small class="text-muted">Final Values:</small>
+                                                <div id="finalValues"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Run Sensitivity Analysis -->
+                            <div class="mb-4">
+                                <button class="btn btn-primary w-100" id="runSensitivityAnalysis" disabled>
+                                    <i class="fas fa-play me-2"></i>
+                                    Run Sensitivity Analysis (10 iterations)
+                                </button>
+                            </div>
+                            
+                            <!-- Progress Bar -->
+                            <div id="sensitivityProgress" style="display: none;">
+                                <div class="mb-2">
+                                    <small class="text-muted">Analysis Progress: <span id="progressText">0/10</span></small>
+                                </div>
+                                <div class="progress mb-3">
+                                    <div class="progress-bar progress-bar-striped progress-bar-animated" 
+                                         id="sensitivityProgressBar" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            
+                            <!-- Results Charts -->
+                            <div id="sensitivityResults" style="display: none;">
+                                <h6>Sensitivity Analysis Results</h6>
+                                
+                                <!-- Summary Values -->
+                                <div class="card mb-4">
+                                    <div class="card-header">
+                                        <h6 class="mb-0">Final Impact Summary</h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="row" id="sensitivitySummary">
+                                            <!-- Will be populated by JavaScript -->
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Charts -->
+                                <div class="row">
+                                    <div class="col-12 mb-4">
+                                        <div class="card">
+                                            <div class="card-header">
+                                                <h6 class="mb-0 text-danger">
+                                                    <i class="fas fa-dollar-sign me-2"></i>
+                                                    Best Total Cost vs Parameter Change
+                                                </h6>
+                                            </div>
+                                            <div class="card-body p-3">
+                                                <div id="costSensitivityChart" style="height: 250px; width: 100%;"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-12 mb-4">
+                                        <div class="card">
+                                            <div class="card-header">
+                                                <h6 class="mb-0 text-warning">
+                                                    <i class="fas fa-smog me-2"></i>
+                                                    Best Emissions vs Parameter Change
+                                                </h6>
+                                            </div>
+                                            <div class="card-body p-3">
+                                                <div id="emissionsSensitivityChart" style="height: 250px; width: 100%; clear: both;"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-12 mb-4">
+                                        <div class="card">
+                                            <div class="card-header">
+                                                <h6 class="mb-0 text-success">
+                                                    <i class="fas fa-smile me-2"></i>
+                                                    Best Satisfaction vs Parameter Change
+                                                </h6>
+                                            </div>
+                                            <div class="card-body p-3">
+                                                <div id="satisfactionSensitivityChart" style="height: 250px; width: 100%; clear: both;"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Error State -->
+                        <div id="errorState" class="alert alert-danger" style="display: none;">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            <span id="errorMessage"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Solution Details Modal -->
+    <div class="modal fade" id="solutionModal" tabindex="-1">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Solution Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="solutionDetails">
+                        <!-- Solution details will be populated here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

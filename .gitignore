@@ -1,0 +1,34 @@
+# Keep only essential files for the web app
+# Files to keep: app.py, README.md, MVP_MetaHeuristics.py, static/, templates/
+
+# Ignore all files by default
+*
+
+# Then explicitly allow the files we want to keep
+!app.py
+!README.md
+!MVP_MetaHeuristics.py
+
+# Keep static folder and its contents
+!static/
+!static/**
+
+# Keep templates folder and its contents
+!templates/
+!templates/**
+
+# Keep requirements.txt if it exists
+!requirements.txt
+
+# Keep this gitignore file itself
+!.gitignore
+
+# Always ignore these regardless
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.DS_Store
+Thumbs.db
+*.tmp
+temp_*
